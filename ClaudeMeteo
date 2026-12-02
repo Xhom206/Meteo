@@ -1,322 +1,279 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Моя метеостанция</title>
-<style>
-:root{--bg:#0b1020;--card:#141b34;--line:#232c4f;--tx:#e8ecff;--mu:#8a94c2;--t:#ff7a59;--h:#4cc9f0;--p:#b388ff;--w:#5eead4}
-*{box-sizing:border-box;margin:0}
-[hidden]{display:none!important}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);min-height:100vh;
-background:radial-gradient(1200px 600px at 10% -10%,#1d2a5a 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#3a1d5a 0,transparent 55%),var(--bg);padding:16px}
-.w{max-width:960px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
-h1{font-size:22px;font-weight:700;letter-spacing:.3px}
-h1 span{color:var(--h)}
-.nav{display:flex;gap:6px}
-.nav button,.tabs button{background:transparent;border:1px solid var(--line);color:var(--mu);padding:7px 16px;border-radius:99px;cursor:pointer;font-size:13px}
-.nav button.on,.tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
-.st{font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
-.dot.off{background:#ffb703;box-shadow:0 0 8px #ffb703}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative}
-.card .l{font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:1px}
-.card .v{font-size:44px;font-weight:700;margin:6px 0 2px;line-height:1}
-.card .v small{font-size:16px;color:var(--mu);font-weight:500;margin-left:4px}
-.card .s{font-size:13px;color:var(--mu);min-height:18px}
-.bar{height:6px;background:var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:3px;transition:width .8s}
-.c-t .v{color:var(--t)}.c-t .bar i{background:var(--t)}
-.c-h .v{color:var(--h)}.c-h .bar i{background:var(--h)}
-.c-p .v{color:var(--p)}.c-p .bar i{background:var(--p)}
-.c-w .v{color:var(--w)}
-.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
-.mini .card{padding:12px}
-.mini .v{font-size:22px;margin:4px 0 0}
-.chart{margin-top:12px}
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-canvas{width:100%;height:220px;display:block}
-.ft{text-align:center;color:var(--mu);font-size:12px;margin-top:14px}
-/* город */
-.sbox{position:relative;margin-bottom:12px}
-.sbox input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--tx);font-size:16px;padding:14px 16px;outline:none}
-.sbox input:focus{border-color:var(--h)}
-.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#1a2244;border:1px solid var(--line);border-radius:14px;overflow:hidden;z-index:5}
-.sug div{padding:11px 16px;cursor:pointer;font-size:15px}
-.sug div:hover{background:#243060}
-.sug small{color:var(--mu);margin-left:6px}
-.hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.hero .ic{font-size:64px;line-height:1}
-.hero .nm{font-size:22px;font-weight:700}
-.hero .ds{color:var(--mu);font-size:14px;margin-top:2px}
-.hero .big{margin-left:auto;font-size:56px;font-weight:700;color:var(--t)}
-.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
-.kv .card{padding:12px}
-.kv .v{font-size:24px;margin:4px 0 0}
-.kv .v small{font-size:13px}
-.arr{display:inline-block;transition:transform .6s}
-.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
-.fc .card{padding:12px 6px;text-align:center}
-.fc .d{color:var(--mu);font-size:13px;text-transform:capitalize}
-.fc .i{font-size:28px;margin:4px 0}
-.fc .tt{font-size:15px;font-weight:600}
-.fc .tt span{color:var(--mu);font-weight:400}
-.fc .pr{font-size:12px;color:var(--h)}
-.msg{color:var(--mu);text-align:center;padding:30px 10px}
-@media(max-width:640px){.grid{grid-template-columns:1fr}.mini,.kv{grid-template-columns:repeat(2,1fr)}.card .v{font-size:38px}.hero .big{margin-left:0}}
-</style>
-</head>
-<body>
-<div class="w">
-<header>
-  <h1>🌤 Моя <span>метеостанция</span></h1>
-  <div class="nav" id="nav">
-    <button data-v="st" class="on">Моя станция</button>
-    <button data-v="ct">Погода в городе</button>
-  </div>
-</header>
+# Метеостанция на ESP32 (MicroPython) + BME280
+# Что делает:
+#   /          -> отдаёт сайт (index.html из памяти ESP32)
+#   /data      -> показания датчика BME280 (JSON)
+#   /geo?q=    -> ESP32 сама ищет город в интернете (Open-Meteo)
+#   /weather?lat=&lon= -> ESP32 сама загружает реальную погоду
+# Подключение BME280: SDA -> GPIO21, SCL -> GPIO22, VIN -> 3V3, GND -> GND
+# Загрузить на плату: main.py и index.html (Thonny или mpremote)
 
-<!-- ===== Моя станция ===== -->
-<section id="v-st">
-<div class="st"><i class="dot" id="dot"></i><span id="stx">подключение…</span></div>
-<div class="grid">
-  <div class="card c-t"><div class="l">Температура</div><div class="v"><span id="t">--</span><small>°C</small></div><div class="s" id="ts"></div><div class="bar"><i id="tb"></i></div></div>
-  <div class="card c-h"><div class="l">Влажность</div><div class="v"><span id="h">--</span><small>%</small></div><div class="s" id="hs"></div><div class="bar"><i id="hb"></i></div></div>
-  <div class="card c-p"><div class="l">Давление</div><div class="v"><span id="p">--</span><small>мм рт.ст.</small></div><div class="s" id="ps"></div><div class="bar"><i id="pb"></i></div></div>
-</div>
-<div class="mini">
-  <div class="card"><div class="l">Ощущается</div><div class="v" id="fl">--</div></div>
-  <div class="card"><div class="l">Точка росы</div><div class="v" id="dp">--</div></div>
-  <div class="card"><div class="l">Давление, гПа</div><div class="v" id="hp">--</div></div>
-  <div class="card"><div class="l">Аптайм</div><div class="v" id="up">--</div></div>
-</div>
-<div class="card chart">
-  <div class="tabs" id="tabs">
-    <button data-k="t" class="on">Температура</button>
-    <button data-k="h">Влажность</button>
-    <button data-k="p">Давление</button>
-  </div>
-  <canvas id="cv"></canvas>
-</div>
-<div class="ft">Обновление каждые 5 секунд · Wi-Fi: <span id="rs">--</span> дБм</div>
-</section>
+import network, time, json, gc, struct
+from machine import Pin, I2C
 
-<!-- ===== Погода в городе ===== -->
-<section id="v-ct" hidden>
-  <div class="sbox">
-    <input id="q" type="search" placeholder="Введите город, например: Екатеринбург" autocomplete="off">
-    <div class="sug" id="sug" hidden></div>
-  </div>
-  <div id="cres"><div class="msg">Начните вводить название города 👆</div></div>
-  <div class="ft">Данные: Open-Meteo · нужен интернет на вашем устройстве</div>
-</section>
-</div>
+try:
+    import uasyncio as asyncio
+except ImportError:
+    import asyncio
+try:
+    import urequests as requests
+except ImportError:
+    import requests
 
-<script>
-const $=id=>document.getElementById(id);
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let view='st';
+SSID = "ВАШ_WIFI"
+PASS = "ВАШ_ПАРОЛЬ"
 
-/* ---------- вкладки ---------- */
-$('nav').onclick=e=>{
-  const v=e.target.dataset.v;if(!v)return;view=v;
-  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('v-st').hidden=v!=='st';$('v-ct').hidden=v!=='ct';
-  if(v==='st'){tick();draw()}else{if(city)loadCity()}
-};
 
-/* ====================== МОЯ СТАНЦИЯ ====================== */
-const MAXN=180,EVERY=5000;
-let H={t:[],h:[],p:[]},cur='t',demo=false,sim={t:21,h:45,p:1013};
-const CFG={t:'#ff7a59',h:'#4cc9f0',p:'#b388ff'};
+# ---------------------------------------------------------------- BME280
+def _s8(x):
+    return x - 256 if x > 127 else x
 
-function fmtUp(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'д '+h+'ч':h?h+'ч '+m+'м':m+'м'}
-function dew(t,h){const a=17.62,b=243.12,g=Math.log(Math.max(h,1)/100)+a*t/(b+t);return b*g/(a-g)}
-function feels(t,h){const e=h/100*6.105*Math.exp(17.27*t/(237.7+t));return t+0.33*e-4}
-function tempNote(t){return t<-15?'Очень холодно':t<0?'Мороз':t<12?'Прохладно':t<20?'Умеренно':t<27?'Комфортно':t<33?'Жарко':'Очень жарко'}
-function humNote(h){return h<30?'Сухо':h<60?'Комфортно':h<80?'Влажно':'Очень влажно'}
-function setBar(id,v,a,b){$(id).style.width=Math.max(0,Math.min(100,(v-a)/(b-a)*100))+'%'}
-function push(k,v){H[k].push(v);if(H[k].length>MAXN)H[k].shift()}
 
-function render(d){
-  const p=d.p*0.750062;
-  $('t').textContent=d.t.toFixed(1);
-  $('h').textContent=Math.round(d.h);
-  $('p').textContent=Math.round(p);
-  $('ts').textContent=tempNote(d.t);
-  $('hs').textContent=humNote(d.h);
-  setBar('tb',d.t,-30,40);setBar('hb',d.h,0,100);setBar('pb',p,720,780);
-  $('fl').textContent=feels(d.t,d.h).toFixed(1)+'°';
-  $('dp').textContent=dew(d.t,d.h).toFixed(1)+'°';
-  $('hp').textContent=d.p.toFixed(1);
-  $('up').textContent=fmtUp(d.up||0);
-  $('rs').textContent=d.rssi!=null?d.rssi:'--';
-  push('t',d.t);push('h',d.h);push('p',p);
-  const hp=H.p,n=hp.length;
-  if(n>12){const df=hp[n-1]-hp[Math.max(0,n-36)];$('ps').textContent=df>0.5?'↑ растёт':df<-0.5?'↓ падает':'→ стабильно'}
-  else $('ps').textContent='накапливаю тренд…';
-  draw();
-}
-function draw(){
-  if(view!=='st')return;
-  const cv=$('cv'),r=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;
-  cv.width=W*r;cv.height=Hh*r;
-  const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,W,Hh);
-  const a=H[cur],c=CFG[cur];
-  if(a.length<2){x.fillStyle='#8a94c2';x.font='13px sans-serif';x.fillText('Собираю данные…',12,24);return}
-  let mn=Math.min(...a),mx=Math.max(...a);
-  if(mx-mn<(cur==='p'?2:cur==='h'?5:2)){const m=(mx+mn)/2,s=cur==='p'?1:cur==='h'?2.5:1;mn=m-s;mx=m+s}
-  const pd=(mx-mn)*.15;mn-=pd;mx+=pd;
-  const L=40,B=22,T=8,w=W-L-8,h=Hh-B-T;
-  x.strokeStyle='#232c4f';x.fillStyle='#8a94c2';x.font='11px sans-serif';x.lineWidth=1;
-  for(let i=0;i<=4;i++){
-    const y=T+h*i/4,v=mx-(mx-mn)*i/4;
-    x.beginPath();x.moveTo(L,y);x.lineTo(W-8,y);x.stroke();
-    x.fillText(v.toFixed(cur==='p'?0:1),2,y+4);
-  }
-  const X=i=>L+w*i/(a.length-1),Y=v=>T+h*(1-(v-mn)/(mx-mn));
-  x.beginPath();a.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
-  x.strokeStyle=c;x.lineWidth=2.5;x.lineJoin='round';x.stroke();
-  x.lineTo(X(a.length-1),T+h);x.lineTo(X(0),T+h);x.closePath();
-  const g=x.createLinearGradient(0,T,0,T+h);g.addColorStop(0,c+'55');g.addColorStop(1,c+'00');
-  x.fillStyle=g;x.fill();
-  x.beginPath();x.arc(X(a.length-1),Y(a[a.length-1]),4,0,7);x.fillStyle=c;x.fill();
-  x.fillStyle='#8a94c2';
-  x.fillText('−'+Math.round(a.length*EVERY/60000)+' мин',L,Hh-6);x.textAlign='right';x.fillText('сейчас',W-8,Hh-6);x.textAlign='left';
-}
-function simData(){
-  sim.t+=(Math.random()-.5)*.3;sim.h+=(Math.random()-.5);sim.p+=(Math.random()-.5)*.3;
-  return {t:sim.t,h:Math.max(20,Math.min(90,sim.h)),p:sim.p,up:Math.floor(performance.now()/1000),rssi:-60}
-}
-function status(ok){
-  $('dot').className='dot'+(ok?'':' off');
-  $('stx').textContent=ok?'станция онлайн':'демо-режим (нет связи с ESP32)';
-}
-async function tick(){
-  if(document.hidden||view!=='st')return;
-  try{
-    const r=await fetchT('/data',3000,{cache:'no-store'});
-    if(!r.ok)throw 0;
-    const d=await r.json();
-    if(demo){H={t:[],h:[],p:[]};demo=false}
-    status(true);render(d);
-  }catch(e){demo=true;status(false);render(simData())}
-}
-$('tabs').onclick=e=>{
-  const k=e.target.dataset.k;if(!k)return;cur=k;
-  [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));draw();
-};
-addEventListener('resize',draw);
+class BME280:
+    def __init__(self, i2c, addr=0x76):
+        self.i2c, self.a = i2c, addr
+        rd = i2c.readfrom_mem
+        c = rd(addr, 0x88, 24)
+        self.T1, self.T2, self.T3 = struct.unpack('<Hhh', c[0:6])
+        (self.P1, self.P2, self.P3, self.P4, self.P5,
+         self.P6, self.P7, self.P8, self.P9) = struct.unpack('<Hhhhhhhhh', c[6:24])
+        self.H1 = rd(addr, 0xA1, 1)[0]
+        h = rd(addr, 0xE1, 7)
+        self.H2 = struct.unpack('<h', h[0:2])[0]
+        self.H3 = h[2]
+        self.H4 = (_s8(h[3]) << 4) | (h[4] & 0x0F)
+        self.H5 = (_s8(h[5]) << 4) | (h[4] >> 4)
+        self.H6 = _s8(h[6])
+        i2c.writeto_mem(addr, 0xF2, b'\x01')   # влажность x1
+        i2c.writeto_mem(addr, 0xF4, b'\x27')   # t x1, p x1, normal mode
+        i2c.writeto_mem(addr, 0xF5, b'\x00')
+        time.sleep_ms(100)
 
-/* ====================== ПОГОДА В ГОРОДЕ ====================== */
-const WMO={0:['Ясно','☀️'],1:['Преимущественно ясно','🌤'],2:['Переменная облачность','⛅'],3:['Пасмурно','☁️'],45:['Туман','🌫'],48:['Изморозь','🌫'],
-51:['Лёгкая морось','🌦'],53:['Морось','🌦'],55:['Сильная морось','🌦'],56:['Ледяная морось','🌧'],57:['Ледяная морось','🌧'],
-61:['Небольшой дождь','🌧'],63:['Дождь','🌧'],65:['Сильный дождь','🌧'],66:['Ледяной дождь','🌧'],67:['Ледяной дождь','🌧'],
-71:['Небольшой снег','🌨'],73:['Снег','🌨'],75:['Сильный снег','❄️'],77:['Снежные зёрна','🌨'],
-80:['Ливень','🌦'],81:['Ливень','🌦'],82:['Сильный ливень','⛈'],85:['Снегопад','🌨'],86:['Сильный снегопад','❄️'],
-95:['Гроза','⛈'],96:['Гроза с градом','⛈'],99:['Гроза с градом','⛈']};
-const DIR=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
-let city=LS.get('city'),qt=0;
+    def _comp(self, at, ap, ah):
+        t1, t2, t3 = self.T1, self.T2, self.T3
+        v1 = (((at >> 3) - (t1 << 1)) * t2) >> 11
+        v2 = (((((at >> 4) - t1) * ((at >> 4) - t1)) >> 12) * t3) >> 14
+        tf = v1 + v2
+        temp = ((tf * 5 + 128) >> 8) / 100
 
-function wmo(c,day){const w=WMO[c]||['—','🌡'];return [w[0],(!day&&c<2)?'🌙':w[1]]}
-function windNote(v){return v<1?'Штиль':v<4?'Слабый':v<8?'Умеренный':v<14?'Сильный':'Очень сильный'}
-function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-const sign=v=>(v>0?'+':'')+Math.round(v)+'°';
+        v1 = (tf >> 1) - 64000
+        v2 = (((v1 >> 2) * (v1 >> 2)) >> 11) * self.P6
+        v2 = v2 + ((v1 * self.P5) << 1)
+        v2 = (v2 >> 2) + (self.P4 << 16)
+        v1 = (((self.P3 * (((v1 >> 2) * (v1 >> 2)) >> 13)) >> 3) + ((self.P2 * v1) >> 1)) >> 18
+        v1 = ((32768 + v1) * self.P1) >> 15
+        if v1 == 0:
+            pres = 0
+        else:
+            p = ((1048576 - ap) - (v2 >> 12)) * 3125 & 0xFFFFFFFF
+            p = (p << 1) // v1 if p < 0x80000000 else (p // v1) * 2
+            v1 = (self.P9 * (((p >> 3) * (p >> 3)) >> 13)) >> 12
+            v2 = ((p >> 2) * self.P8) >> 13
+            pres = (p + ((v1 + v2 + self.P7) >> 4)) / 100   # гПа
 
-function sugMsg(t){const s=$('sug');s.textContent='';const d=el('div',null,t);d.style.cursor='default';s.append(d);s.hidden=false}
-function errText(e){return e&&e.name==='AbortError'?'нет ответа от сервера (таймаут)':e&&e.message?e.message:String(e)}
-function fetchT(u,ms,o){let t;const to=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('нет ответа от сервера (таймаут)')),ms||10000)});return Promise.race([fetch(u,o),to]).finally(()=>clearTimeout(t))}
+        v = tf - 76800
+        v = (((((ah << 14) - (self.H4 << 20) - (self.H5 * v)) + 16384) >> 15) *
+             (((((((v * self.H6) >> 10) * (((v * self.H3) >> 11) + 32768)) >> 10) + 2097152)
+               * self.H2 + 8192) >> 14))
+        v = v - (((((v >> 15) * (v >> 15)) >> 7) * self.H1) >> 4)
+        v = max(0, min(v, 419430400))
+        hum = (v >> 12) / 1024
+        return temp, hum, pres
 
-$('q').oninput=()=>{
-  clearTimeout(qt);const q=$('q').value.trim();
-  if(q.length<2){$('sug').hidden=true;return}
-  sugMsg('Ищу…');
-  qt=setTimeout(()=>search(q),350);
-};
-$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);const q=$('q').value.trim();if(q.length>=2){sugMsg('Ищу…');search(q)}}};
-document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('sug').hidden=true});
+    def read(self):
+        d = self.i2c.readfrom_mem(self.a, 0xF7, 8)
+        ap = (d[0] << 12) | (d[1] << 4) | (d[2] >> 4)
+        at = (d[3] << 12) | (d[4] << 4) | (d[5] >> 4)
+        ah = (d[6] << 8) | d[7]
+        return self._comp(at, ap, ah)
 
-async function search(q){
-  try{
-    const r=await fetchT('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=ru&format=json');
-    if(!r.ok)throw new Error('сервер ответил '+r.status);
-    const j=await r.json(),s=$('sug');s.textContent='';
-    if(!j.results||!j.results.length){const d=el('div',null,'Ничего не найдено');d.style.cursor='default';s.append(d);s.hidden=false;return}
-    j.results.forEach(c=>{
-      const d=el('div',null,c.name);
-      d.append(el('small',null,[c.admin1,c.country].filter(Boolean).join(', ')));
-      d.onclick=()=>{city={name:c.name,sub:[c.admin1,c.country].filter(Boolean).join(', '),lat:c.latitude,lon:c.longitude};LS.set('city',city);$('q').value='';s.hidden=true;loadCity()};
-      s.append(d);
-    });
-    s.hidden=false;
-  }catch(e){sugMsg('Не удалось найти город: '+errText(e)+'. Проверьте, что у устройства есть интернет (не только Wi-Fi ESP32).')}
-}
 
-async function loadCity(){
-  if(!city)return;
-  const box=$('cres');box.textContent='';box.append(el('div','msg','Загружаю погоду…'));
-  try{
-    const u='https://api.open-meteo.com/v1/forecast?latitude='+city.lat+'&longitude='+city.lon+
-    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m'+
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max'+
-    '&wind_speed_unit=ms&timezone=auto&forecast_days=5';
-    const r=await fetchT(u);if(!r.ok)throw new Error('сервер ответил '+r.status);
-    renderCity(await r.json());
-  }catch(e){box.textContent='';box.append(el('div','msg','Не удалось получить погоду: '+errText(e)+'. Проверьте интернет на устройстве.'))}
-}
+sensor = None
+try:
+    i2c = I2C(0, scl=Pin(22), sda=Pin(21), freq=100000)
+    found = i2c.scan()
+    addr = 0x76 if 0x76 in found else 0x77
+    sensor = BME280(i2c, addr)
+    print("BME280 найден, адрес", hex(addr))
+except Exception as e:
+    print("BME280 не найден:", e)
 
-function kv(label,val,unit){
-  const c=el('div','card'),v=el('div','v');
-  c.append(el('div','l',label));
-  if(val instanceof Node)v.append(val);else v.append(document.createTextNode(val));
-  if(unit)v.append(el('small',null,unit));
-  c.append(v);return c;
-}
 
-function renderCity(j){
-  const c=j.current,d=j.daily,box=$('cres');box.textContent='';
-  const w=wmo(c.weather_code,c.is_day);
-  /* шапка */
-  const hero=el('div','card hero');
-  hero.append(el('div','ic',w[1]));
-  const nm=el('div');nm.append(el('div','nm',city.name),el('div','ds',city.sub),el('div','ds',w[0]));
-  hero.append(nm,el('div','big',c.temperature_2m.toFixed(1)+'°'));
-  box.append(hero);
-  /* показатели */
-  const g=el('div','kv');
-  g.append(kv('Ощущается',c.apparent_temperature.toFixed(1)+'°'));
-  g.append(kv('Влажность',Math.round(c.relative_humidity_2m),'%'));
-  g.append(kv('Давление',Math.round(c.pressure_msl*0.750062),'мм рт.ст.'));
-  const ar=el('span','arr','↑');ar.style.transform='rotate('+(c.wind_direction_10m+180)+'deg)';
-  const wv=document.createElement('span');wv.append(c.wind_speed_10m.toFixed(1)+' ',ar);
-  const wc=kv('Ветер',wv,'м/с');wc.classList.add('c-w');g.append(wc);
-  g.append(kv('Направление',DIR[Math.round(c.wind_direction_10m/45)%8],'· '+windNote(c.wind_speed_10m).toLowerCase()));
-  g.append(kv('Порывы',c.wind_gusts_10m.toFixed(1),'м/с'));
-  g.append(kv('Облачность',Math.round(c.cloud_cover),'%'));
-  g.append(kv('Осадки',c.precipitation.toFixed(1),'мм'));
-  g.append(kv('Восход',d.sunrise[0].slice(11,16)));
-  g.append(kv('Закат',d.sunset[0].slice(11,16)));
-  g.append(kv('Макс / мин',sign(d.temperature_2m_max[0])+' / '+sign(d.temperature_2m_min[0])));
-  g.append(kv('Вероятность осадков',d.precipitation_probability_max[0]||0,'%'));
-  g.append(kv('Давление, гПа',c.pressure_msl.toFixed(0)));
-  box.append(g);
-  /* прогноз */
-  const f=el('div','fc');
-  d.time.forEach((t,i)=>{
-    const cd=el('div','card'),ww=wmo(d.weather_code[i],1);
-    const day=i?new Date(t+'T12:00').toLocaleDateString('ru',{weekday:'short'}):'Сегодня';
-    const tt=el('div','tt',sign(d.temperature_2m_max[i])+' ');tt.append(el('span',null,sign(d.temperature_2m_min[i])));
-    cd.append(el('div','d',day),el('div','i',ww[1]),tt,el('div','pr','💧'+(d.precipitation_probability_max[i]||0)+'%'));
-    f.append(cd);
-  });
-  box.append(f);
-}
+# ---------------------------------------------------------------- Wi-Fi
+sta = network.WLAN(network.STA_IF)
 
-/* ---------- старт ---------- */
-tick();setInterval(tick,EVERY);
-setInterval(()=>{if(view==='ct'&&city&&!document.hidden)loadCity()},600000);
-</script>
-</body>
-</html>
+
+def wifi_connect():
+    sta.active(True)
+    if sta.isconnected():
+        return
+    sta.connect(SSID, PASS)
+    t = time.time()
+    while not sta.isconnected():
+        if time.time() - t > 20:
+            print("Wi-Fi: нет подключения")
+            return
+        time.sleep(0.3)
+    print("Wi-Fi OK, открой: http://%s" % sta.ifconfig()[0])
+
+
+async def wifi_watch():
+    while True:
+        await asyncio.sleep(15)
+        if not sta.isconnected():
+            wifi_connect()
+
+
+# ---------------------------------------------------------------- интернет
+cache = {}
+OK_Q = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.~%+")
+
+
+def num_ok(s):
+    return 0 < len(s) < 12 and all(c in "0123456789.-" for c in s)
+
+
+def param(qs, key):
+    for kv in qs.split('&'):
+        k, _, v = kv.partition('=')
+        if k == key:
+            return v
+    return ''
+
+
+def load_url(url, ttl):
+    """Скачать реальные данные из интернета (с кэшем, чтобы беречь ESP32)."""
+    now = time.time()
+    c = cache.get(url)
+    if c and now - c[0] < ttl:
+        return c[1]
+    gc.collect()
+    try:
+        r = requests.get(url, timeout=10)
+    except TypeError:                       # старый urequests без timeout
+        r = requests.get(url)
+    try:
+        if r.status_code != 200:
+            raise OSError("HTTP %d" % r.status_code)
+        txt = r.text
+    finally:
+        r.close()
+    if len(cache) > 4:
+        cache.clear()
+    cache[url] = (now, txt)
+    return txt
+
+
+GEO = "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=5&language=ru&format=json"
+WEATHER = ("https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s"
+           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,"
+           "weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
+           "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,"
+           "precipitation_probability_max&wind_speed_unit=ms&timezone=auto&forecast_days=5")
+
+
+# ---------------------------------------------------------------- веб-сервер
+async def send(w, code, ctype, body=b''):
+    w.write(('HTTP/1.0 %s\r\nContent-Type: %s\r\nContent-Length: %d\r\n'
+             'Cache-Control: no-store\r\nConnection: close\r\n\r\n'
+             % (code, ctype, len(body))).encode())
+    if body:
+        w.write(body)
+    await w.drain()
+
+
+async def send_file(w):
+    try:
+        f = open('index.html', 'rb')
+    except OSError:
+        await send(w, '404 Not Found', 'text/plain', b'index.html not uploaded')
+        return
+    w.write(b'HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n'
+            b'Cache-Control: no-cache\r\nConnection: close\r\n\r\n')
+    try:
+        while True:
+            b = f.read(1024)
+            if not b:
+                break
+            w.write(b)
+            await w.drain()
+    finally:
+        f.close()
+
+
+def sensor_json():
+    t, h, p = sensor.read()
+    try:
+        rssi = sta.status('rssi')
+    except Exception:
+        rssi = None
+    return json.dumps({"t": round(t, 1), "h": round(h, 1), "p": round(p, 1),
+                       "up": time.ticks_ms() // 1000, "rssi": rssi})
+
+
+async def handle(r, w):
+    try:
+        req = await asyncio.wait_for(r.readline(), 5)
+        while True:
+            h = await asyncio.wait_for(r.readline(), 5)
+            if h in (b'', b'\r\n'):
+                break
+        parts = req.split()
+        if len(parts) < 2:
+            return
+        path, _, qs = parts[1].decode().partition('?')
+
+        if path in ('/', '/index.html'):
+            await send_file(w)
+
+        elif path == '/data':
+            if sensor is None:
+                await send(w, '503 Service Unavailable', 'application/json', b'{"error":"no sensor"}')
+            else:
+                await send(w, '200 OK', 'application/json', sensor_json().encode())
+
+        elif path == '/geo':
+            q = param(qs, 'q')
+            if not (0 < len(q) < 80 and all(c in OK_Q for c in q)):
+                await send(w, '400 Bad Request', 'application/json', b'{"error":"bad query"}')
+            else:
+                try:
+                    txt = load_url(GEO % q, 3600)
+                    await send(w, '200 OK', 'application/json', txt.encode())
+                except Exception as e:
+                    await send(w, '502 Bad Gateway', 'application/json',
+                               json.dumps({"error": str(e)}).encode())
+
+        elif path == '/weather':
+            lat, lon = param(qs, 'lat'), param(qs, 'lon')
+            if not (num_ok(lat) and num_ok(lon)):
+                await send(w, '400 Bad Request', 'application/json', b'{"error":"bad coords"}')
+            else:
+                try:
+                    txt = load_url(WEATHER % (lat, lon), 600)
+                    await send(w, '200 OK', 'application/json', txt.encode())
+                except Exception as e:
+                    await send(w, '502 Bad Gateway', 'application/json',
+                               json.dumps({"error": str(e)}).encode())
+        else:
+            await send(w, '404 Not Found', 'text/plain', b'404')
+    except Exception as e:
+        print("ошибка запроса:", e)
+    finally:
+        try:
+            w.close()
+            await w.wait_closed()
+        except Exception:
+            pass
+        gc.collect()
+
+
+async def main():
+    wifi_connect()
+    await asyncio.start_server(handle, '0.0.0.0', 80)
+    asyncio.create_task(wifi_watch())
+    print("Сервер запущен")
+    while True:
+        await asyncio.sleep(3600)
+
+
+asyncio.run(main())
